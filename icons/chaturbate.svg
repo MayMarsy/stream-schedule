@@ -21,13 +21,13 @@
 
   <!-- Main neon contour -->
   <use href="#logoPaths"
-       stroke="#ff5dae"
+       stroke="#ee9c65"
        stroke-width="0.15"
        opacity="0.98"/>
 
   <!-- Bright inner pink line -->
   <use href="#logoPaths"
-       stroke="#ff9dce"
+       stroke="#ffd0a3"
        stroke-width="0.065"
        opacity="1"/>
   </g>
