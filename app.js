@@ -3,8 +3,8 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
-  tg.setHeaderColor("#15030f");
-  tg.setBackgroundColor("#070105");
+  tg.setHeaderColor("#241510");
+  tg.setBackgroundColor("#241510");
 }
 
 const config = window.STREAM_CONFIG;
@@ -53,51 +53,61 @@ function renderSchedule() {
   const todayKey = getLocalDateKey(new Date(), userTimezone);
   let visibleIndex = 0;
 
-  schedule.forEach(([date, time]) => {
+  schedule.forEach(([date, time, endTime]) => {
     const streamDateTime = new Date(
       `${date}T${time}:00${sourceOffset}`
     );
 
-    const streamDateKey = getLocalDateKey(
-      streamDateTime,
-      userTimezone
-    );
+    let endDateTime = endTime ? new Date(`${date}T${endTime}:00${sourceOffset}`) : null;
+    if (endDateTime && endTime < time) {
+      endDateTime = new Date(endDateTime.getTime() + 24 * 60 * 60 * 1000);
+    }
 
-    // Полностью пропускаем карточки прошедших дат.
-    if (streamDateKey < todayKey) {
+    const lastDateKey = getLocalDateKey(endDateTime || streamDateTime, userTimezone);
+    if (lastDateKey < todayKey) {
       return;
     }
 
-    const dateText = new Intl.DateTimeFormat("en-US", {
+    const dateFormatter = new Intl.DateTimeFormat("en-US", {
       timeZone: userTimezone,
       weekday: "short",
       month: "short",
       day: "numeric"
-    }).format(streamDateTime);
+    });
+    const dateText = endDateTime
+      ? dateFormatter.formatRange(streamDateTime, endDateTime)
+      : dateFormatter.format(streamDateTime);
 
-    const timeText = new Intl.DateTimeFormat("en-GB", {
+    const timeFormatter = new Intl.DateTimeFormat("en-GB", {
       timeZone: userTimezone,
       hour: "2-digit",
       minute: "2-digit",
       hour12: false
-    }).format(streamDateTime);
-
-    const icon = visibleIndex % 2 === 0 ? "🔥" : "😈";
+    });
+    const timeText = [streamDateTime, endDateTime]
+      .filter(Boolean)
+      .map(dateTime => `<time datetime="${dateTime.toISOString()}">${timeFormatter.format(dateTime)}</time>`)
+      .join("–");
 
     const card = document.createElement("article");
     card.className = "stream-card";
     card.style.animationDelay = `${visibleIndex * 120}ms`;
 
     card.innerHTML = `
-      <div class="stream-icon" aria-hidden="true">${icon}</div>
       <div class="stream-date">${dateText}</div>
-      <div class="stream-divider" aria-hidden="true">✦</div>
       <div class="stream-clock">${timeText}</div>
     `;
 
     scheduleContainer.appendChild(card);
     visibleIndex += 1;
   });
+
+  if (!visibleIndex) {
+    const message = document.createElement("p");
+    message.className = "empty-schedule";
+    message.textContent = "No upcoming streams.";
+    scheduleContainer.appendChild(message);
+  }
 }
 
 renderSchedule();
@@ -140,8 +150,7 @@ function initRevealAnimations() {
     }
   );
 
-  items.forEach((item, index) => {
-    item.style.transitionDelay = `${index * 70}ms`;
+  items.forEach(item => {
     observer.observe(item);
   });
 }
