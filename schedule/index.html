@@ -21,7 +21,7 @@
         <p class="hero-description">Stream times are shown in your local timezone.</p>
       </div>
       <nav class="site-nav" aria-label="Site">
-        <a class="page-switch" href="../links/">
+        <a class="page-switch" href="../links/?v=20261225-3">
           <span>All links</span> <span class="switch-arrow" aria-hidden="true">→</span>
         </a>
       </nav>
@@ -70,14 +70,6 @@
   </main>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script>
-    const pageParams = new URLSearchParams(location.search);
-    const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param ||
-      pageParams.get("tgWebAppStartParam");
-    if (startParam === "links" && pageParams.get("view") !== "schedule") {
-      location.replace("../links/");
-    }
-  </script>
   <script src="../config.js?v=20261225"></script>
   <script src="../app.js?v=20261225"></script>
 </body>
